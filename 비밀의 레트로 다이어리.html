@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비밀의 레트로 다이어리</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --desk-bg: #2f261f;
+      --desk-accent: #3d3128;
+      --cover-bg: #5c3a28;
+      --cover-dark: #43281b;
+      --paper-bg: #fbf6eb;
+      --paper-line: rgba(165, 138, 108, 0.28);
+      --margin-line: rgba(186, 85, 76, 0.35);
+      --ink: #342921;
+      --ink-muted: #7b6a5b;
+      --accent: #8c3d38;
+      --accent-hover: #732f2b;
+      --gold: #c99d4e;
+      --sage: #5c7661;
+      --card-bg: #f5eee0;
+      --border-soft: #d9cbb6;
+      --font-serif: "Batang", "Georgia", "Times New Roman", serif;
+      --font-sans: "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
+    }
+
+    body[data-theme="mint"] {
+      --cover-bg: #355449;
+      --cover-dark: #263d35;
+      --paper-bg: #f4f9f5;
+      --paper-line: rgba(94, 138, 118, 0.22);
+      --margin-line: rgba(94, 138, 118, 0.38);
+      --ink: #22332c;
+      --ink-muted: #5d746b;
+      --accent: #426d5c;
+      --accent-hover: #335749;
+      --card-bg: #e9f2ec;
+      --border-soft: #bfd1c7;
+    }
+
+    body[data-theme="night"] {
+      --desk-bg: #171514;
+      --desk-accent: #221f1c;
+      --cover-bg: #2e2926;
+      --cover-dark: #1d1917;
+      --paper-bg: #26211e;
+      --paper-line: rgba(201, 157, 78, 0.16);
+      --margin-line: rgba(196, 112, 92, 0.32);
+      --ink: #efe6d5;
+      --ink-muted: #a69988;
+      --accent: #c99d4e;
+      --accent-hover: #b5893e;
+      --card-bg: #312b26;
+      --border-soft: #473e36;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.04) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0,0,0,0.28) 0%, transparent 50%),
+        repeating-linear-gradient(
+          90deg,
+          var(--desk-bg) 0px,
+          var(--desk-bg) 42px,
+          var(--desk-accent) 42px,
+          var(--desk-accent) 44px
+        );
+      color: var(--ink);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .diary-cover {
+      width: 100%;
+      max-width: 980px;
+      background: linear-gradient(145deg, var(--cover-bg), var(--cover-dark));
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.48),
+        inset 0 1px 0 rgba(255,255,255,0.18),
+        inset 0 -2px 6px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .diary-paper {
+      background-color: var(--paper-bg);
+      border-radius: 12px;
+      min-height: 620px;
+      box-shadow: inset 0 0 28px rgba(72, 48, 24, 0.08);
+      border: 1px solid var(--border-soft);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .lined-textarea {
+      background-color: transparent;
+      background-image: linear-gradient(to bottom, transparent 31px, var(--paper-line) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+      font-family: var(--font-serif);
+      color: var(--ink);
+      border: none;
+      outline: none;
+      resize: vertical;
+      padding: 4px 12px 12px 16px;
+      width: 100%;
+    }
+
+    .paper-ruled-bg {
+      background-image:
+        linear-gradient(to right, transparent 38px, var(--margin-line) 38px, var(--margin-line) 39px, transparent 39px);
+    }
+
+    body[data-theme="mint"] .lined-textarea {
+      background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 28px;
+    }
+
+    .font-serif-kr {
+      font-family: var(--font-serif);
+    }
+
+    .brass-btn {
+      background: linear-gradient(180deg, #dfb86b, #b78a39);
+      color: #2b1d0c;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+      border: 1px solid #8f6824;
+    }
+    .brass-btn:hover { filter: brightness(1.06); }
+    .brass-btn:active { transform: translateY(1px); }
+
+    .accent-btn {
+      background-color: var(--accent);
+      color: #fdf9f3;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .accent-btn:hover { background-color: var(--accent-hover); }
+    .accent-btn:active { transform: translateY(1px); }
+
+    .wax-seal {
+      background: radial-gradient(circle at 35% 30%, #c04e46, #7a2621 75%);
+      color: #fcecd2;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28), inset 0 1px 3px rgba(255,255,255,0.3);
+      border: 2px dashed rgba(255,224,185,0.35);
+    }
+
+    .ring-binder {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 28px 0;
+      width: 24px;
+      flex-shrink: 0;
+    }
+    .binder-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cover-dark);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.25);
+      margin: 0 auto;
+    }
+
+    @keyframes burnAway {
+      0% {
+        opacity: 1;
+        filter: sepia(0) contrast(1) brightness(1);
+        transform: scale(1) translateY(0);
+      }
+      40% {
+        opacity: 0.9;
+        filter: sepia(0.95) saturate(2.5) hue-rotate(-25deg) brightness(0.9);
+        box-shadow: 0 0 28px rgba(220, 82, 24, 0.75);
+        transform: scale(0.98) translateY(-6px);
+      }
+      100% {
+        opacity: 0;
+        filter: sepia(1) brightness(0.15) blur(8px);
+        transform: scale(0.86) translateY(-38px) rotate(1.5deg);
+      }
+    }
+    .burning {
+      animation: burnAway 1.35s ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    .nav-tab {
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 700;
+    }
+    .nav-tab:hover:not(.active) {
+      color: var(--ink);
+    }
+
+    .calc-shell {
+      background: linear-gradient(160deg, #3c3a37, #262422);
+      border: 2px solid #595550;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .calc-lcd {
+      background: #9ea88e;
+      color: #1f2419;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body data-theme="classic">
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300" style="background:#342921;color:#fbf6eb;"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-sm rounded-xl p-6 shadow-2xl" style="background:var(--paper-bg);border:1px solid var(--border-soft);color:var(--ink);">
+      <h3 id="confirmTitle" class="font-serif-kr text-lg font-bold mb-2">정말 삭제할까요?</h3>
+      <p id="confirmMessage" class="text-sm mb-5" style="color:var(--ink-muted);">삭제된 일기는 되돌릴 수 없어요.</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-lg text-sm border" style="border-color:var(--border-soft);color:var(--ink);">취소</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-lg text-sm font-semibold accent-btn">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: CAMOUFLAGE CALCULATOR -->
+  <div id="calcView" class="hidden w-full max-w-xs mx-auto">
+    <div class="calc-shell rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs tracking-widest uppercase text-stone-400">RETRO CALC · SL-300</span>
+        <span class="text-[10px] text-stone-500">비밀번호 입력 후 =</span>
+      </div>
+      <div class="calc-lcd rounded-lg px-3 py-4 text-right text-3xl font-bold tracking-wider mb-4 overflow-hidden">
+        <div id="calcExpr" class="text-[11px] h-4 opacity-70 truncate"></div>
+        <div id="calcDisplay" class="truncate">0</div>
+      </div>
+      <div class="grid grid-cols-4 gap-2.5">
+        <button class="calc-key py-3 rounded-lg bg-stone-500/80 hover:bg-stone-500 text-white font-semibold" data-key="C">C</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-600 hover:bg-stone-500 text-stone-100 font-semibold" data-key="DEL">⌫</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-600 hover:bg-stone-500 text-stone-100 font-semibold" data-key="%">%</button>
+        <button class="calc-key py-3 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold" data-key="/">÷</button>
+
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="7">7</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="8">8</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="9">9</button>
+        <button class="calc-key py-3 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold" data-key="*">×</button>
+
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="4">4</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="5">5</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="6">6</button>
+        <button class="calc-key py-3 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold" data-key="-">−</button>
+
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="1">1</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="2">2</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="3">3</button>
+        <button class="calc-key py-3 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold" data-key="+">+</button>
+
+        <button class="calc-key col-span-2 py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key="0">0</button>
+        <button class="calc-key py-3 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 font-semibold" data-key=".">.</button>
+        <button class="calc-key py-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold" data-key="=">=</button>
+      </div>
+      <div class="mt-4 text-center">
+        <button id="exitCalcToLock" class="text-[11px] text-stone-400 hover:text-stone-200 underline underline-offset-2">자물쇠 화면으로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: LOCK SCREEN -->
+  <div id="lockView" class="w-full max-w-md mx-auto">
+    <div class="diary-cover">
+      <div class="rounded-xl p-7 text-center relative overflow-hidden" style="background:linear-gradient(160deg, var(--cover-bg), var(--cover-dark)); border:1px dashed rgba(217,184,120,0.35);">
+        <div class="flex justify-end mb-2">
+          <button id="openCalcFromLock" class="text-xs px-2.5 py-1 rounded-full text-amber-100/80 hover:text-amber-50 border border-amber-200/25 hover:border-amber-200/50 transition">계산기로 숨기기</button>
+        </div>
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center brass-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 class="font-serif-kr text-2xl font-bold text-amber-50 tracking-wide">비밀의 레트로 다이어리</h1>
+        <p class="text-xs text-amber-100/75 mt-1 mb-5">아무도 볼 수 없는 나만의 종이 기록장</p>
+
+        <div id="pinDotsWrap" class="flex justify-center gap-3.5 mb-2">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-amber-200/70 transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-amber-200/70 transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-amber-200/70 transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-amber-200/70 transition-all"></span>
+        </div>
+        <p id="pinError" class="text-xs text-rose-300 h-4 mb-4"></p>
+
+        <div class="grid grid-cols-3 gap-2.5 max-w-[230px] mx-auto">
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="1">1</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="2">2</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="3">3</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="4">4</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="5">5</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="6">6</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="7">7</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="8">8</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="9">9</button>
+          <button id="pinClearBtn" class="py-3 rounded-xl bg-amber-50/5 hover:bg-amber-50/15 text-amber-200 text-xs font-medium border border-amber-100/10 transition">초기화</button>
+          <button class="pin-key py-3 rounded-xl bg-amber-50/10 hover:bg-amber-50/20 text-amber-50 font-semibold text-lg border border-amber-100/15 transition" data-num="0">0</button>
+          <button id="pinBackBtn" class="py-3 rounded-xl bg-amber-50/5 hover:bg-amber-50/15 text-amber-200 text-sm font-medium border border-amber-100/10 transition">⌫</button>
+        </div>
+
+        <p id="pinHint" class="text-[11px] text-amber-100/60 mt-5">초기 비밀번호: <strong class="text-amber-200">1234</strong> (열어서 변경 가능)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: MAIN DIARY APP -->
+  <div id="appView" class="hidden diary-cover">
+    <div class="diary-paper flex flex-col md:flex-row">
+      <!-- Left binder holes (desktop) -->
+      <div class="hidden md:flex ring-binder" style="background:rgba(0,0,0,0.03); border-right:1px solid var(--border-soft);">
+        <div class="binder-hole"></div>
+        <div class="binder-hole"></div>
+        <div class="binder-hole"></div>
+        <div class="binder-hole"></div>
+        <div class="binder-hole"></div>
+        <div class="binder-hole"></div>
+      </div>
+
+      <!-- Content area -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Header bar -->
+        <header class="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color:var(--border-soft); background:rgba(0,0,0,0.02);">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center brass-btn text-sm font-bold">✎</span>
+            <div>
+              <h1 class="font-serif-kr text-base sm:text-lg font-bold leading-tight">비밀의 레트로 다이어리</h1>
+              <p id="headerDateLabel" class="text-[11px]" style="color:var(--ink-muted);"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="toggleSoundBtn" class="px-2.5 py-1.5 rounded-lg text-xs border transition hover:opacity-80" style="border-color:var(--border-soft); background:var(--card-bg);" title="효과음 켜기/끄기">🔊 소리</button>
+            <button id="hideCalcBtn" class="px-2.5 py-1.5 rounded-lg text-xs border transition hover:opacity-80" style="border-color:var(--border-soft); background:var(--card-bg);" title="계산기 위장 모드 (ESC)">계산기로 숨기기</button>
+            <button id="lockNowBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold accent-btn">잠그기</button>
+          </div>
+        </header>
+
+        <!-- Navigation tabs -->
+        <nav class="px-4 sm:px-6 flex items-center gap-4 sm:gap-6 overflow-x-auto border-b text-sm whitespace-nowrap" style="border-color:var(--border-soft);">
+          <button class="nav-tab py-3 active" data-tab="write">일기 쓰기</button>
+          <button class="nav-tab py-3" data-tab="calendar">감정 달력</button>
+          <button class="nav-tab py-3" data-tab="list">지난 일기</button>
+          <button class="nav-tab py-3" data-tab="burn">불태우기 메모</button>
+          <button class="nav-tab py-3" data-tab="settings">설정</button>
+        </nav>
+
+        <!-- Tab Panels -->
+        <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
+
+          <!-- TAB: WRITE -->
+          <section id="tab-write" class="tab-panel max-w-2xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <input type="date" id="entryDate" class="px-3 py-1.5 rounded-lg text-sm border font-medium" style="background:var(--card-bg); border-color:var(--border-soft); color:var(--ink);" />
+                <span id="editingBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background:var(--accent); color:#fff;">수정 중</span>
+              </div>
+              <button id="randomPromptBtn" class="text-xs px-3 py-1.5 rounded-lg border hover:opacity-85 transition" style="background:var(--card-bg); border-color:var(--border-soft); color:var(--ink);">🎲 오늘의 질문 뽑기</button>
+            </div>
+
+            <div id="promptBox" class="hidden mb-4 px-4 py-2.5 rounded-lg text-sm font-serif-kr italic border-l-4" style="background:var(--card-bg); border-left-color:var(--gold); color:var(--ink);"></div>
+
+            <!-- Mood & Weather pickers -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-xl border" style="background:var(--card-bg); border-color:var(--border-soft);">
+                <div class="text-[11px] font-semibold mb-2" style="color:var(--ink-muted);">오늘의 기분</div>
+                <div id="moodPicker" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="p-3 rounded-xl border" style="background:var(--card-bg); border-color:var(--border-soft);">
+                <div class="text-[11px] font-semibold mb-2" style="color:var(--ink-muted);">오늘의 날씨</div>
+                <div id="weatherPicker" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Title & Lined body -->
+            <input type="text" id="entryTitle" placeholder="오늘의 제목을 적어보세요..." class="w-full px-3 py-2.5 mb-2 rounded-lg text-base font-serif-kr font-bold border bg-transparent outline-none" style="border-color:var(--border-soft); color:var(--ink);" />
+
+            <div class="rounded-xl border paper-ruled-bg mb-3 overflow-hidden" style="border-color:var(--border-soft); background-color:rgba(255,255,255,0.22);">
+              <textarea id="entryContent" rows="8" placeholder="여기에 오늘의 비밀 이야기를 남겨보세요..." class="lined-textarea pl-12 text-[15px]"></textarea>
+            </div>
+
+            <!-- Tags & Time Capsule -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              <div class="flex flex-col gap-1">
+                <label for="entryTags" class="text-[11px] font-semibold" style="color:var(--ink-muted);">태그 (쉼표로 구분)</label>
+                <input type="text" id="entryTags" placeholder="예: 카페, 산책, 비밀" class="px-3 py-2 rounded-lg text-sm border bg-transparent outline-none" style="border-color:var(--border-soft); color:var(--ink);" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="flex items-center gap-2 text-[11px] font-semibold cursor-pointer" style="color:var(--ink-muted);">
+                  <input type="checkbox" id="entrySealToggle" class="accent-amber-700" />
+                  <span>타임캡슐 봉인 (해제일까지 숨김)</span>
+                </label>
+                <input type="date" id="entryUnlockDate" disabled class="px-3 py-2 rounded-lg text-sm border opacity-45" style="background:var(--card-bg); border-color:var(--border-soft); color:var(--ink);" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="clearFormBtn" class="px-4 py-2 rounded-lg text-sm border hover:opacity-80" style="border-color:var(--border-soft); color:var(--ink-muted);">새로 쓰기</button>
+              <button id="saveEntryBtn" class="px-6 py-2.5 rounded-lg text-sm font-bold accent-btn shadow-sm">일기 저장하기</button>
+            </div>
+          </section>
+
+          <!-- TAB: CALENDAR -->
+          <section id="tab-calendar" class="tab-panel hidden max-w-2xl mx-auto">
+            <div class="flex items-center justify-between mb-4">
+              <button id="calPrevBtn" class="px-3 py-1.5 rounded-lg border text-sm hover:opacity-80" style="background:var(--card-bg); border-color:var(--border-soft);">◀ 이전 달</button>
+              <h2 id="calMonthLabel" class="font-serif-kr text-xl font-bold"></h2>
+              <button id="calNextBtn" class="px-3 py-1.5 rounded-lg border text-sm hover:opacity-80" style="background:var(--card-bg); border-color:var(--border-soft);">다음 달 ▶</button>
+            </div>
+
+            <div id="moodSummaryBar" class="flex flex-wrap gap-2 mb-4 text-xs"></div>
+
+            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold mb-1.5" style="color:var(--ink-muted);">
+              <div class="text-rose-600">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-sky-700">토</div>
+            </div>
+            <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+            <div id="calSelectedPanel" class="mt-5 p-4 rounded-xl border hidden" style="background:var(--card-bg); border-color:var(--border-soft);"></div>
+          </section>
+
+          <!-- TAB: LIST -->
+          <section id="tab-list" class="tab-panel hidden max-w-2xl mx-auto">
+            <div class="flex flex-col sm:flex-row gap-2 mb-4">
+              <input type="search" id="searchInput" placeholder="제목, 내용, 태그 검색..." class="flex-1 px-3.5 py-2 rounded-lg text-sm border bg-transparent outline-none" style="border-color:var(--border-soft); color:var(--ink);" />
+              <select id="filterMoodSelect" class="px-3 py-2 rounded-lg text-sm border outline-none" style="background:var(--card-bg); border-color:var(--border-soft); color:var(--ink);">
+                <option value="all">모든 기분</option>
+              </select>
+              <select id="sortOrderSelect" class="px-3 py-2 rounded-lg text-sm border outline-none" style="background:var(--card-bg); border-color:var(--border-soft); color:var(--ink);">
+                <option value="desc">최신순</option>
+                <option value="asc">오래된순</option>
+              </select>
+            </div>
+            <div id="listCountLabel" class="text-xs mb-3" style="color:var(--ink-muted);"></div>
+            <div id="entriesList" class="space-y-3"></div>
+          </section>
+
+          <!-- TAB: BURN AFTER WRITING -->
+          <section id="tab-burn" class="tab-panel hidden max-w-xl mx-auto text-center">
+            <div class="mb-4">
+              <h2 class="font-serif-kr text-xl font-bold mb-1">불태우기 메모</h2>
+              <p class="text-xs leading-relaxed" style="color:var(--ink-muted);">
+                남기고 싶지 않은 감정이나 털어놓고 싶은 말을 적어보세요.<br />
+                아래 버튼을 누르면 저장되지 않고 그 자리에서 재처럼 사라집니다.
+              </p>
+            </div>
+
+            <div id="burnPaper" class="rounded-xl p-5 border text-left mb-5 relative transition-all" style="background:linear-gradient(180deg, #efe2c8, #e6d1ac); border-color:#bfa378; color:#3d2b1f;">
+              <div class="flex justify-between items-center text-[11px] text-amber-900/60 mb-2">
+                <span>휘발성 속마음 종이</span>
+                <span id="burnCharCount">0자</span>
+              </div>
+              <textarea id="burnInput" rows="8" placeholder="여기에 털어놓고 훌훌 날려 보내세요..." class="w-full bg-transparent outline-none resize-none font-serif-kr text-[15px] leading-7 placeholder:text-amber-900/40"></textarea>
+            </div>
+
+            <button id="burnActionBtn" class="px-7 py-3 rounded-xl text-sm font-bold text-amber-50 shadow-md transition hover:scale-[1.02] active:scale-[0.98]" style="background:linear-gradient(135deg, #c24b28, #8c2614);">
+              🔥 흔적 없이 불태우기
+            </button>
+          </section>
+
+          <!-- TAB: SETTINGS -->
+          <section id="tab-settings" class="tab-panel hidden max-w-xl mx-auto space-y-4">
+            <div class="p-4 rounded-xl border" style="background:var(--card-bg); border-color:var(--border-soft);">
+              <h3 class="font-serif-kr font-bold text-base mb-1">종이 테마</h3>
+              <p class="text-xs mb-3" style="color:var(--ink-muted);">다이어리의 분위기와 속지 색상을 바꿔보세요.</p>
+              <div class="flex flex-wrap gap-2">
+                <button class="theme-btn px-4 py-2 rounded-lg text-xs font-semibold border transition" data-theme-val="classic" style="background:#fbf6eb; color:#342921; border-color:#c9b496;">클래식 크림</button>
+                <button class="theme-btn px-4 py-2 rounded-lg text-xs font-semibold border transition" data-theme-val="mint" style="background:#f4f9f5; color:#22332c; border-color:#9fc0b0;">민트 모눈</button>
+                <button class="theme-btn px-4 py-2 rounded-lg text-xs font-semibold border transition" data-theme-val="night" style="background:#26211e; color:#efe6d5; border-color:#5a4d42;">야간 양피지</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border" style="background:var(--card-bg); border-color:var(--border-soft);">
+              <h3 class="font-serif-kr font-bold text-base mb-1">비밀번호(PIN) 변경</h3>
+              <p class="text-xs mb-3" style="color:var(--ink-muted);">숫자 4자리 비밀번호로 일기장을 잠급니다.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="password" id="newPinInput" inputmode="numeric" maxlength="4" placeholder="새 PIN 4자리" class="px-3 py-2 rounded-lg text-sm border bg-transparent outline-none w-36" style="border-color:var(--border-soft); color:var(--ink);" />
+                <button id="savePinBtn" class="px-4 py-2 rounded-lg text-xs font-semibold accent-btn">변경하기</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border" style="background:var(--card-bg); border-color:var(--border-soft);">
+              <h3 class="font-serif-kr font-bold text-base mb-1">백업 및 복원</h3>
+              <p class="text-xs mb-3" style="color:var(--ink-muted);">모든 일기는 현재 브라우저에만 저장됩니다. JSON 파일로 안전하게 백업해 두세요.</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="exportJsonBtn" class="px-4 py-2 rounded-lg text-xs font-semibold border hover:opacity-85" style="border-color:var(--border-soft); background:var(--paper-bg); color:var(--ink);">📥 JSON 백업 내보내기</button>
+                <label class="px-4 py-2 rounded-lg text-xs font-semibold border cursor-pointer hover:opacity-85" style="border-color:var(--border-soft); background:var(--paper-bg); color:var(--ink);">
+                  📤 백업 불러오기
+                  <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      entries: 'retro_secret_diary_entries_v1',
+      pin: 'retro_secret_diary_pin_v1',
+      theme: 'retro_secret_diary_theme_v1',
+      sound: 'retro_secret_diary_sound_v1'
+    };
+
+    const MOODS = [
+      { id: 'happy', label: '행복', emoji: '😊', color: '#e5a93c' },
+      { id: 'calm', label: '평온', emoji: '🌿', color: '#5c7661' },
+      { id: 'excited', label: '설렘', emoji: '✨', color: '#d46f76' },
+      { id: 'blue', label: '우울', emoji: '🌧️', color: '#5e7a99' },
+      { id: 'angry', label: '화남', emoji: '🔥', color: '#b54638' },
+      { id: 'tired', label: '피곤', emoji: '🌙', color: '#7d6e83' }
+    ];
+
+    const WEATHERS = [
+      { id: 'sun', label: '맑음', emoji: '☀️' },
+      { id: 'cloud', label: '흐림', emoji: '☁️' },
+      { id: 'rain', label: '비', emoji: '☔' },
+      { id: 'snow', label: '눈', emoji: '❄️' },
+      { id: 'wind', label: '바람', emoji: '🍃' }
+    ];
+
+    const PROMPTS = [
+      '오늘 나에게 가장 작은 기쁨을 준 순간은 무엇인가요?',
+      '요즘 내 머릿속을 가장 많이 차지하고 있는 생각은?',
+      '1년 뒤의 나에게 한 마디만 남긴다면 어떤 말을 적고 싶나요?',
+      '오늘 고마웠던 사람이나 일에 대해 짧게 적어보세요.',
+      '지금 당장 떠나고 싶은 곳과 그곳에서 하고 싶은 일은?',
+      '최근에 스스로 기특하다고 느꼈던 순간이 있었나요?',
+      '아무에게도 말하지 않았지만 요즘 살짝 신경 쓰이는 일은?'
+    ];
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function safeGet(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {}
+    }
+
+    function createSampleEntries() {
+      const now = new Date();
+      const dayMinus = (n) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() - n);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const dayPlus = (n) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() + n);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      return [
+        {
+          id: 'sample-1',
+          date: dayMinus(1),
+          title: '오래된 노트 냄새가 좋았던 날 (예시)',
+          content: '서점 구석에서 마음에 드는 작은 수첩을 발견했다. 집에 돌아와 따뜻한 차를 내려놓고 오늘 있었던 소소한 일들을 천천히 적어 내려갔다. 이런 조용한 밤이 오래도록 기억에 남았으면 좋겠다.',
+          mood: 'calm',
+          weather: 'cloud',
+          tags: ['서점', '차', '기록'],
+          sealed: false,
+          unlockDate: ''
+        },
+        {
+          id: 'sample-2',
+          date: dayMinus(4),
+          title: '기분 좋게 불었던 바람 (예시)',
+          content: '오후 늦게 잠깐 산책을 나갔는데 하늘빛이 유난히 포근했다. 이어폰 대신 바람 소리를 들으면서 걸었더니 복잡했던 마음이 한결 가벼워졌다.',
+          mood: 'happy',
+          weather: 'wind',
+          tags: ['산책', '하늘'],
+          sealed: false,
+          unlockDate: ''
+        },
+        {
+          id: 'sample-3',
+          date: todayISO(),
+          title: '한 달 뒤의 나에게 보내는 편지 (예시)',
+          content: '이 봉인된 일기가 열리는 날, 지금 고민하던 일들이 다 잘 풀려 있기를! 그동안 수고 많았어.',
+          mood: 'excited',
+          weather: 'sun',
+          tags: ['타임캡슐', '다짐'],
+          sealed: true,
+          unlockDate: dayPlus(30)
+        }
+      ];
+    }
+
+    // State
+    let state = {
+      pin: safeGet(STORAGE_KEYS.pin, '1234'),
+      theme: safeGet(STORAGE_KEYS.theme, 'classic'),
+      soundOn: safeGet(STORAGE_KEYS.sound, 'true') !== 'false',
+      entries: (() => {
+        const raw = safeGet(STORAGE_KEYS.entries, null);
+        if (!raw) return createSampleEntries();
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : createSampleEntries();
+        } catch {
+          return createSampleEntries();
+        }
+      })(),
+      pinBuffer: '',
+      calcExpr: '',
+      calcDisplay: '0',
+      activeTab: 'write',
+      editingId: null,
+      selectedMood: 'calm',
+      selectedWeather: 'sun',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDate: todayISO()
+    };
+
+    // Web Audio subtle SFX
+    let audioCtx = null;
+    function playClick(freq = 520, duration = 0.045, type = 'triangle') {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function playBurnSound() {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = audioCtx.sampleRate * 0.6;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch {}
+    }
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // Confirm Modal
+    let confirmCallback = null;
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+      confirmCallback = null;
+    });
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+      confirmCallback = null;
+      if (cb) cb();
+    });
+
+    function saveEntries() {
+      safeSet(STORAGE_KEYS.entries, JSON.stringify(state.entries));
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.body.setAttribute('data-theme', theme);
+      safeSet(STORAGE_KEYS.theme, theme);
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const active = btn.dataset.themeVal === theme;
+        btn.style.boxShadow = active ? '0 0 0 2px var(--accent)' : 'none';
+      });
+    }
+
+    function updateSoundButton() {
+      document.getElementById('toggleSoundBtn').textContent = state.soundOn ? '🔊 소리' : '🔇 음소거';
+    }
+
+    // View switching
+    function showScreen(name) {
+      document.getElementById('lockView').classList.toggle('hidden', name !== 'lock');
+      document.getElementById('calcView').classList.toggle('hidden', name !== 'calc');
+      document.getElementById('appView').classList.toggle('hidden', name !== 'app');
+      if (name === 'lock') {
+        state.pinBuffer = '';
+        updatePinDots();
+        document.getElementById('pinError').textContent = '';
+        const hint = document.getElementById('pinHint');
+        hint.classList.toggle('hidden', state.pin !== '1234');
+      }
+      if (name === 'app') {
+        renderAll();
+      }
+    }
+
+    // PIN Lock logic
+    function updatePinDots() {
+      document.querySelectorAll('.pin-dot').forEach((dot, idx) => {
+        if (idx < state.pinBuffer.length) {
+          dot.style.background = '#e5be6e';
+          dot.style.borderColor = '#e5be6e';
+          dot.style.transform = 'scale(1.15)';
+        } else {
+          dot.style.background = 'transparent';
+          dot.style.borderColor = 'rgba(253,230,138,0.7)';
+          dot.style.transform = 'scale(1)';
+        }
+      });
+    }
+
+    function handlePinDigit(num) {
+      if (state.pinBuffer.length >= 4) return;
+      playClick(460 + Number(num) * 28, 0.04);
+      state.pinBuffer += num;
+      updatePinDots();
+      if (state.pinBuffer.length === 4) {
+        if (state.pinBuffer === state.pin) {
+          playClick(780, 0.09);
+          setTimeout(() => showScreen('app'), 140);
+        } else {
+          playClick(190, 0.14, 'sawtooth');
+          const wrap = document.getElementById('pinDotsWrap');
+          wrap.classList.remove('shake');
+          void wrap.offsetWidth;
+          wrap.classList.add('shake');
+          document.getElementById('pinError').textContent = '비밀번호가 맞지 않아요.';
+          setTimeout(() => {
+            state.pinBuffer = '';
+            updatePinDots();
+          }, 420);
+        }
+      }
+    }
+
+    document.querySelectorAll('.pin-key').forEach(btn => {
+      btn.addEventListener('click', () => handlePinDigit(btn.dataset.num));
+    });
+    document.getElementById('pinClearBtn').addEventListener('click', () => {
+      playClick(300, 0.04);
+      state.pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pinError').textContent = '';
+    });
+    document.getElementById('pinBackBtn').addEventListener('click', () => {
+      playClick(320, 0.04);
+      state.pinBuffer = state.pinBuffer.slice(0, -1);
+      updatePinDots();
+    });
+
+    // Calculator Camouflage Logic
+    function updateCalcUI() {
+      document.getElementById('calcExpr').textContent = state.calcExpr;
+      document.getElementById('calcDisplay').textContent = state.calcDisplay;
+    }
+
+    function handleCalcKey(key) {
+      playClick(420, 0.03);
+      if (key === 'C') {
+        state.calcExpr = '';
+        state.calcDisplay = '0';
+      } else if (key === 'DEL') {
+        state.calcDisplay = state.calcDisplay.length > 1 ? state.calcDisplay.slice(0, -1) : '0';
+      } else if (key === '=') {
+        if (state.calcDisplay === state.pin && !state.calcExpr) {
+          state.calcDisplay = '0';
+          updateCalcUI();
+          playClick(820, 0.1);
+          showScreen('app');
+          showToast('비밀 다이어리가 열렸어요');
+          return;
+        }
+        try {
+          const expr = (state.calcExpr + state.calcDisplay).replace(/[^0-9+\-*/.%]/g, '');
+          const result = Function('"use strict";return (' + expr + ')')();
+          state.calcExpr = '';
+          state.calcDisplay = Number.isFinite(result) ? String(Number(result.toFixed(6))) : 'ERR';
+        } catch {
+          state.calcExpr = '';
+          state.calcDisplay = 'ERR';
+        }
+      } else if (['+', '-', '*', '/', '%'].includes(key)) {
+        state.calcExpr = state.calcDisplay + ' ' + key + ' ';
+        state.calcDisplay = '0';
+      } else if (key === '.') {
+        if (!state.calcDisplay.includes('.')) state.calcDisplay += '.';
+      } else {
+        state.calcDisplay = state.calcDisplay === '0' || state.calcDisplay === 'ERR' ? key : state.calcDisplay + key;
+      }
+      updateCalcUI();
+    }
+
+    document.querySelectorAll('.calc-key').forEach(btn => {
+      btn.addEventListener('click', () => handleCalcKey(btn.dataset.key));
+    });
+    document.getElementById('openCalcFromLock').addEventListener('click', () => showScreen('calc'));
+    document.getElementById('hideCalcBtn').addEventListener('click', () => showScreen('calc'));
+    document.getElementById('exitCalcToLock').addEventListener('click', () => showScreen('lock'));
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      playClick(300, 0.06);
+      showScreen('lock');
+    });
+
+    // Global Escape shortcut for quick camouflage
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('appView').classList.contains('hidden')) {
+        showScreen('calc');
+      }
+    });
+
+    // Tabs
+    function switchTab(tabName) {
+      playClick(540, 0.03);
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+      });
+      if (tabName === 'calendar') renderCalendar();
+      if (tabName === 'list') renderList();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Write tab helpers
+    function renderPickers() {
+      const moodPicker = document.getElementById('moodPicker');
+      moodPicker.innerHTML = MOODS.map(m => {
+        const active = state.selectedMood === m.id;
+        return `<button type="button" class="mood-choice px-2.5 py-1.5 rounded-lg text-xs border transition flex items-center gap-1" data-mood="${m.id}" style="background:${active ? m.color : 'transparent'}; color:${active ? '#fff' : 'var(--ink)'}; border-color:${active ? m.color : 'var(--border-soft)'};">${m.emoji} <span>${m.label}</span></button>`;
+      }).join('');
+      moodPicker.querySelectorAll('.mood-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClick(580, 0.03);
+          state.selectedMood = btn.dataset.mood;
+          renderPickers();
+        });
+      });
+
+      const weatherPicker = document.getElementById('weatherPicker');
+      weatherPicker.innerHTML = WEATHERS.map(w => {
+        const active = state.selectedWeather === w.id;
+        return `<button type="button" class="weather-choice px-2.5 py-1.5 rounded-lg text-xs border transition flex items-center gap-1" data-weather="${w.id}" style="background:${active ? 'var(--accent)' : 'transparent'}; color:${active ? '#fff' : 'var(--ink)'}; border-color:${active ? 'var(--accent)' : 'var(--border-soft)'};">${w.emoji} <span>${w.label}</span></button>`;
+      }).join('');
+      weatherPicker.querySelectorAll('.weather-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClick(600, 0.03);
+          state.selectedWeather = btn.dataset.weather;
+          renderPickers();
+        });
+      });
+    }
+
+    function resetWriteForm(dateStr) {
+      state.editingId = null;
+      document.getElementById('entryDate').value = dateStr || todayISO();
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('entryContent').value = '';
+      document.getElementById('entryTags').value = '';
+      document.getElementById('entrySealToggle').checked = false;
+      const unlockEl = document.getElementById('entryUnlockDate');
+      unlockEl.disabled = true;
+      unlockEl.classList.add('opacity-45');
+      unlockEl.value = '';
+      document.getElementById('editingBadge').classList.add('hidden');
+      document.getElementById('promptBox').classList.add('hidden');
+      state.selectedMood = 'calm';
+      state.selectedWeather = 'sun';
+      renderPickers();
+    }
+
+    function loadEntryToForm(entry) {
+      state.editingId = entry.id;
+      document.getElementById('entryDate').value = entry.date;
+      document.getElementById('entryTitle').value = entry.title;
+      document.getElementById('entryContent').value = entry.content;
+      document.getElementById('entryTags').value = (entry.tags || []).join(', ');
+      document.getElementById('entrySealToggle').checked = Boolean(entry.sealed);
+      const unlockEl = document.getElementById('entryUnlockDate');
+      unlockEl.disabled = !entry.sealed;
+      unlockEl.classList.toggle('opacity-45', !entry.sealed);
+      unlockEl.value = entry.unlockDate || '';
+      document.getElementById('editingBadge').classList.remove('hidden');
+      state.selectedMood = entry.mood || 'calm';
+      state.selectedWeather = entry.weather || 'sun';
+      renderPickers();
+      switchTab('write');
+    }
+
+    document.getElementById('entrySealToggle').addEventListener('change', (e) => {
+      const unlockEl = document.getElementById('entryUnlockDate');
+      unlockEl.disabled = !e.target.checked;
+      unlockEl.classList.toggle('opacity-45', !e.target.checked);
+      if (e.target.checked && !unlockEl.value) {
+        const d = new Date();
+        d.setDate(d.getDate() + 7);
+        unlockEl.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+    });
+
+    document.getElementById('randomPromptBtn').addEventListener('click', () => {
+      playClick(640, 0.04);
+      const q = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+      const box = document.getElementById('promptBox');
+      box.textContent = `"${q}"`;
+      box.classList.remove('hidden');
+    });
+
+    document.getElementById('clearFormBtn').addEventListener('click', () => {
+      resetWriteForm(todayISO());
+      showToast('새 종이를 펼쳤어요');
+    });
+
+    document.getElementById('saveEntryBtn').addEventListener('click', () => {
+      const date = document.getElementById('entryDate').value || todayISO();
+      const title = document.getElementById('entryTitle').value.trim() || `${date}의 기록`;
+      const content = document.getElementById('entryContent').value.trim();
+      if (!content) {
+        showToast('일기 내용을 조금이라도 적어주세요');
+        return;
+      }
+      const tags = document.getElementById('entryTags').value
+        .split(',')
+        .map(t => t.trim().replace(/^#/, ''))
+        .filter(Boolean);
+      const sealed = document.getElementById('entrySealToggle').checked;
+      const unlockDate = sealed ? (document.getElementById('entryUnlockDate').value || todayISO()) : '';
+
+      if (state.editingId) {
+        const idx = state.entries.findIndex(e => e.id === state.editingId);
+        if (idx !== -1) {
+          state.entries[idx] = { ...state.entries[idx], date, title, content, mood: state.selectedMood, weather: state.selectedWeather, tags, sealed, unlockDate };
+        }
+        showToast('일기를 수정했어요');
+      } else {
+        state.entries.unshift({
+          id: 'e-' + Date.now(),
+          date,
+          title,
+          content,
+          mood: state.selectedMood,
+          weather: state.selectedWeather,
+          tags,
+          sealed,
+          unlockDate
+        });
+        showToast(sealed ? '타임캡슐로 봉인해 저장했어요' : '일기를 소중히 저장했어요');
+      }
+      playClick(720, 0.08);
+      saveEntries();
+      resetWriteForm(date);
+      renderCalendar();
+      renderList();
+    });
+
+    function isSealedLocked(entry) {
+      if (!entry.sealed || !entry.unlockDate) return false;
+      return entry.unlockDate > todayISO();
+    }
+
+    function getMoodObj(id) {
+      return MOODS.find(m => m.id === id) || MOODS[1];
+    }
+    function getWeatherObj(id) {
+      return WEATHERS.find(w => w.id === id) || WEATHERS[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // Calendar rendering
+    function renderCalendar() {
+      const y = state.calYear;
+      const m = state.calMonth;
+      document.getElementById('calMonthLabel').textContent = `${y}년 ${m + 1}월`;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const lastDate = new Date(y, m + 1, 0).getDate();
+      const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+
+      const monthEntries = state.entries.filter(e => e.date.startsWith(prefix));
+      const moodCounts = {};
+      monthEntries.forEach(e => { moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1; });
+
+      const summaryBar = document.getElementById('moodSummaryBar');
+      summaryBar.innerHTML = Object.keys(moodCounts).length
+        ? MOODS.filter(mm => moodCounts[mm.id]).map(mm =>
+            `<span class="px-2.5 py-1 rounded-full border text-xs" style="background:var(--card-bg); border-color:var(--border-soft);">${mm.emoji} ${mm.label} ${moodCounts[mm.id]}</span>`
+          ).join('')
+        : `<span style="color:var(--ink-muted);">이 달에 아직 기록된 감정이 없어요.</span>`;
+
+      const grid = document.getElementById('calGrid');
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-14 rounded-lg opacity-25"></div>`;
+      }
+      for (let d = 1; d <= lastDate; d++) {
+        const iso = `${prefix}-${String(d).padStart(2, '0')}`;
+        const dayEntries = monthEntries.filter(e => e.date === iso);
+        const isToday = iso === todayISO();
+        const isSelected = iso === state.calSelectedDate;
+        const moodDot = dayEntries.length
+          ? `<div class="flex justify-center gap-0.5 mt-1">${dayEntries.slice(0, 3).map(e => {
+              const mo = getMoodObj(e.mood);
+              return `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${mo.color};" title="${mo.label}"></span>`;
+            }).join('')}</div>`
+          : '';
+        html += `
+          <button type="button" class="cal-day h-14 rounded-lg border flex flex-col items-center justify-start pt-1.5 text-xs transition hover:opacity-85"
+            data-date="${iso}"
+            style="background:${isSelected ? 'var(--accent)' : 'var(--card-bg)'}; color:${isSelected ? '#fff' : 'var(--ink)'}; border-color:${isToday ? 'var(--gold)' : 'var(--border-soft)'}; border-width:${isToday ? '2px' : '1px'};">
+            <span class="font-semibold">${d}</span>
+            ${moodDot}
+          </button>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('.cal-day').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClick(520, 0.03);
+          state.calSelectedDate = btn.dataset.date;
+          renderCalendar();
+        });
+      });
+
+      const panel = document.getElementById('calSelectedPanel');
+      const selEntries = state.entries.filter(e => e.date === state.calSelectedDate);
+      panel.classList.remove('hidden');
+      if (!selEntries.length) {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm" style="color:var(--ink-muted);">${state.calSelectedDate} · 작성된 일기가 없어요.</span>
+            <button id="writeForDateBtn" class="text-xs px-3 py-1.5 rounded-lg font-semibold accent-btn">이 날 쓰기</button>
+          </div>`;
+        document.getElementById('writeForDateBtn').addEventListener('click', () => {
+          resetWriteForm(state.calSelectedDate);
+          switchTab('write');
+        });
+      } else {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <strong class="font-serif-kr text-sm">${state.calSelectedDate} 기록 (${selEntries.length})</strong>
+            <button id="writeForDateBtn" class="text-xs px-2.5 py-1 rounded-lg border" style="border-color:var(--border-soft);">+ 추가 쓰기</button>
+          </div>
+          <div class="space-y-2">
+            ${selEntries.map(e => {
+              const mo = getMoodObj(e.mood);
+              const locked = isSealedLocked(e);
+              return `<div class="p-3 rounded-lg border text-sm" style="background:var(--paper-bg); border-color:var(--border-soft);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif-kr font-bold">${mo.emoji} ${escapeHtml(e.title)}</span>
+                  <span class="text-[11px]" style="color:var(--ink-muted);">${locked ? `🔒 ${e.unlockDate} 해제` : '열람 가능'}</span>
+                </div>
+                ${locked ? `<p class="text-xs italic mt-1" style="color:var(--ink-muted);">봉인된 타임캡슐 일기입니다.</p>` : `<p class="text-xs mt-1 line-clamp-2" style="color:var(--ink-muted);">${escapeHtml(e.content)}</p>`}
+              </div>`;
+            }).join('')}
+          </div>`;
+        document.getElementById('writeForDateBtn').addEventListener('click', () => {
+          resetWriteForm(state.calSelectedDate);
+          switchTab('write');
+        });
+      }
+    }
+
+    document.getElementById('calPrevBtn').addEventListener('click', () => {
+      state.calMonth -= 1;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+      renderCalendar();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', () => {
+      state.calMonth += 1;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+      renderCalendar();
+    });
+
+    // List rendering
+    function populateMoodFilter() {
+      const sel = document.getElementById('filterMoodSelect');
+      sel.innerHTML = `<option value="all">모든 기분</option>` +
+        MOODS.map(m => `<option value="${m.id}">${m.emoji} ${m.label}</option>`).join('');
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const moodF = document.getElementById('filterMoodSelect').value;
+      const sortOrder = document.getElementById('sortOrderSelect').value;
+
+      let filtered = state.entries.filter(e => {
+        if (moodF !== 'all' && e.mood !== moodF) return false;
+        if (!q) return true;
+        const locked = isSealedLocked(e);
+        const hay = `${e.title} ${locked ? '' : e.content} ${(e.tags || []).join(' ')} ${e.date}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      filtered.sort((a, b) => sortOrder === 'desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+
+      document.getElementById('listCountLabel').textContent = `총 ${filtered.length}개의 일기`;
+      const container = document.getElementById('entriesList');
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-8 text-center rounded-xl border text-sm" style="background:var(--card-bg); border-color:var(--border-soft); color:var(--ink-muted);">조건에 맞는 일기가 없어요.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(e => {
+        const mo = getMoodObj(e.mood);
+        const we = getWeatherObj(e.weather);
+        const locked = isSealedLocked(e);
+        const tagsHtml = (e.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] border" style="border-color:var(--border-soft); color:var(--ink-muted);">#${escapeHtml(t)}</span>`).join(' ');
+
+        return `
+          <article class="p-4 rounded-xl border transition hover:shadow-sm" style="background:var(--card-bg); border-color:var(--border-soft);">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded" style="background:var(--paper-bg); border:1px solid var(--border-soft);">${e.date}</span>
+                <span class="text-xs">${we.emoji}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full text-white" style="background:${mo.color};">${mo.emoji} ${mo.label}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${locked ? '' : `<button class="edit-entry-btn text-xs px-2.5 py-1 rounded border hover:opacity-80" data-id="${e.id}" style="border-color:var(--border-soft);">수정</button>`}
+                <button class="del-entry-btn text-xs px-2.5 py-1 rounded border text-rose-700 hover:bg-rose-50" data-id="${e.id}" style="border-color:var(--border-soft);">삭제</button>
+              </div>
+            </div>
+            <h3 class="font-serif-kr font-bold text-base mb-1.5">${escapeHtml(e.title)}</h3>
+            ${locked
+              ? `<div class="p-3.5 rounded-lg flex items-center gap-3" style="background:var(--paper-bg); border:1px dashed var(--accent);">
+                   <div class="w-10 h-10 rounded-full wax-seal flex items-center justify-center text-sm shrink-0">封</div>
+                   <div class="text-xs">
+                     <div class="font-bold">타임캡슐 봉인됨</div>
+                     <div style="color:var(--ink-muted);"><strong>${e.unlockDate}</strong>이 되면 내용이 열립니다.</div>
+                   </div>
+                 </div>`
+              : `<p class="text-sm font-serif-kr whitespace-pre-wrap leading-6 mb-2.5">${escapeHtml(e.content)}</p>`
+            }
+            ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-2">${tagsHtml}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.edit-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = state.entries.find(item => item.id === btn.dataset.id);
+          if (found) loadEntryToForm(found);
+        });
+      });
+      container.querySelectorAll('.del-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          askConfirm('이 일기를 삭제할까요?', '삭제하면 기기에서 완전히 사라집니다.', () => {
+            state.entries = state.entries.filter(item => item.id !== id);
+            saveEntries();
+            renderList();
+            renderCalendar();
+            showToast('일기를 삭제했어요');
+          });
+        });
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderList);
+    document.getElementById('filterMoodSelect').addEventListener('change', renderList);
+    document.getElementById('sortOrderSelect').addEventListener('change', renderList);
+
+    // Burn after writing
+    const burnInput = document.getElementById('burnInput');
+    burnInput.addEventListener('input', () => {
+      document.getElementById('burnCharCount').textContent = `${burnInput.value.length}자`;
+    });
+    document.getElementById('burnActionBtn').addEventListener('click', () => {
+      if (!burnInput.value.trim()) {
+        showToast('먼저 태워버릴 말을 적어보세요');
+        return;
+      }
+      playBurnSound();
+      const paper = document.getElementById('burnPaper');
+      paper.classList.add('burning');
+      setTimeout(() => {
+        burnInput.value = '';
+        document.getElementById('burnCharCount').textContent = '0자';
+        paper.classList.remove('burning');
+        showToast('흔적 없이 재가 되어 사라졌어요');
+      }, 1350);
+    });
+
+    // Settings
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playClick(600, 0.04);
+        applyTheme(btn.dataset.themeVal);
+        showToast('종이 테마가 바뀌었어요');
+      });
+    });
+
+    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      safeSet(STORAGE_KEYS.sound, String(state.soundOn));
+      updateSoundButton();
+      if (state.soundOn) playClick(660, 0.05);
+    });
+
+    document.getElementById('savePinBtn').addEventListener('click', () => {
+      const val = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        showToast('숫자 4자리를 입력해주세요');
+        return;
+      }
+      state.pin = val;
+      safeSet(STORAGE_KEYS.pin, val);
+      document.getElementById('newPinInput').value = '';
+      playClick(760, 0.08);
+      showToast('비밀번호가 변경되었어요');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        entries: state.entries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `secret_diary_backup_${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('백업 JSON 파일을 저장했어요');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const list = Array.isArray(parsed) ? parsed : parsed.entries;
+          if (!Array.isArray(list)) throw new Error('invalid');
+          state.entries = list;
+          saveEntries();
+          renderCalendar();
+          renderList();
+          showToast(`${list.length}개의 일기를 복원했어요`);
+        } catch {
+          showToast('올바른 백업 파일이 아니에요');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function renderAll() {
+      const now = new Date();
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('headerDateLabel').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${weekdays[now.getDay()]})`;
+      renderPickers();
+      populateMoodFilter();
+      renderCalendar();
+      renderList();
+    }
+
+    // Init
+    applyTheme(state.theme);
+    updateSoundButton();
+    document.getElementById('entryDate').value = todayISO();
+    showScreen('lock');
+  </script>
+</body>
+</html>
