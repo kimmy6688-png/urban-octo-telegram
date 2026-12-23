@@ -1,0 +1,166 @@
+html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비밀의 레트로 다이어리</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --desk-bg: #2f261f;
+      --desk-accent: #3d3128;
+      --cover-bg: #5c3a28;
+      --cover-dark: #43281b;
+      --paper-bg: #fbf6eb;
+      --paper-line: rgba(165, 138, 108, 0.28);
+      --margin-line: rgba(186, 85, 76, 0.35);
+      --ink: #342921;
+      --ink-muted: #7b6a5b;
+      --accent: #8c3d38;
+      --accent-hover: #732f2b;
+      --gold: #c99d4e;
+      --sage: #5c7661;
+      --card-bg: #f5eee0;
+      --border-soft: #d9cbb6;
+      --font-serif: "Batang", "Georgia", "Times New Roman", serif;
+      --font-sans: "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
+    }
+
+    body[data-theme="mint"] {
+      --cover-bg: #355449;
+      --cover-dark: #263d35;
+      --paper-bg: #f4f9f5;
+      --paper-line: rgba(94, 138, 118, 0.22);
+      --margin-line: rgba(94, 138, 118, 0.38);
+      --ink: #22332c;
+      --ink-muted: #5d746b;
+      --accent: #426d5c;
+      --accent-hover: #335749;
+      --card-bg: #e9f2ec;
+      --border-soft: #bfd1c7;
+    }
+
+    body[data-theme="night"] {
+      --desk-bg: #171514;
+      --desk-accent: #221f1c;
+      --cover-bg: #2e2926;
+      --cover-dark: #1d1917;
+      --paper-bg: #26211e;
+      --paper-line: rgba(201, 157, 78, 0.16);
+      --margin-line: rgba(196, 112, 92, 0.32);
+      --ink: #efe6d5;
+      --ink-muted: #a69988;
+      --accent: #c99d4e;
+      --accent-hover: #b5893e;
+      --card-bg: #312b26;
+      --border-soft: #473e36;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.04) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0,0,0,0.28) 0%, transparent 50%),
+        repeating-linear-gradient(
+          90deg,
+          var(--desk-bg) 0px,
+          var(--desk-bg) 42px,
+          var(--desk-accent) 42px,
+          var(--desk-accent) 44px
+        );
+      color: var(--ink);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .diary-cover {
+      width: 100%;
+      max-width: 980px;
+      background: linear-gradient(145deg, var(--cover-bg), var(--cover-dark));
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.48),
+        inset 0 1px 0 rgba(255,255,255,0.18),
+        inset 0 -2px 6px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .diary-paper {
+      background-color: var(--paper-bg);
+      border-radius: 12px;
+      min-height: 620px;
+      box-shadow: inset 0 0 28px rgba(72, 48, 24, 0.08);
+      border: 1px solid var(--border-soft);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .lined-textarea {
+      background-color: transparent;
+      background-image: linear-gradient(to bottom, transparent 31px, var(--paper-line) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+      font-family: var(--font-serif);
+      color: var(--ink);
+      border: none;
+      outline: none;
+      resize: vertical;
+      padding: 4px 12px 12px 16px;
+      width: 100%;
+    }
+
+    .paper-ruled-bg {
+      background-image:
+        linear-gradient(to right, transparent 38px, var(--margin-line) 38px, var(--margin-line) 39px, transparent 39px);
+    }
+
+    body[data-theme="mint"] .lined-textarea {
+      background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 28px;
+    }
+
+    .font-serif-kr {
+      font-family: var(--font-serif);
+    }
+
+    .brass-btn {
+      background: linear-gradient(180deg, #dfb86b, #b78a39);
+      color: #2b1d0c;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+      border: 1px solid #8f6824;
+    }
+    .brass-btn:hover { filter: brightness(1.06); }
+    .brass-btn:active { transform: translateY(1px); }
+
+    .accent-btn {
+      background-color: var(--accent);
+      color: #fdf9f3;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .accent-btn:hover { background-color: var(--accent-hover); }
+    .accent-btn:active { transform: translateY(1px); }
+
+    .wax-seal {
+      background: radial-gradient(circle at 35% 30%, #c04e46, #7a2621 75%);
+      color: #fcecd2;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28), inset 0 1px 3px rgba(255,255,255,0.3);
+      border: 2px dashed rgba(255,224,185,0.35);
+    }
+
+    .ring-binder {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 28
